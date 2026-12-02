@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using GymApi.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymApi.Controllers
@@ -7,6 +8,8 @@ namespace GymApi.Controllers
     [ApiController]
     public class LessonsController : ControllerBase
     {
+
+
         [HttpPost("/NewLesson")]
         public IActionResult NewLesson()
         {
@@ -17,18 +20,18 @@ namespace GymApi.Controllers
         {
             return Ok("All Lessons");
         }
-        [HttpGet("/byId?id=")]
-        public IActionResult GetLessonById()
+        [HttpGet("/byId/{id}")]
+        public IActionResult GetLessonById(int id)
         {
             return Ok("Lesson by Id");
         }
-        [HttpPut("update?id=")]
-        public IActionResult UpdateLesson()
+        [HttpPut("update/{id}")]
+        public IActionResult UpdateLesson(int id)
         {
             return Ok("Lesson Updated");
         }
-        [HttpDelete("/DeleteLesson?Id=")]
-        public IActionResult DeleteLesson()
+        [HttpDelete("/DeleteLesson/{id}")]
+        public IActionResult DeleteLesson(int id)
         {
             return Ok("Lesson Deleted");
         }

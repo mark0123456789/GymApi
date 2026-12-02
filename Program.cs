@@ -25,8 +25,8 @@ namespace GymApi
             {
                 app.MapOpenApi();
                 app.MapScalarApiReference();
-                // Test endpoint to verify routing works
-                app.MapGet("/test", () => "Hello from test endpoint");
+              
+               
             }
 
             app.UseAuthorization();

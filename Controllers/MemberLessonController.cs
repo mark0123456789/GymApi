@@ -22,8 +22,8 @@ namespace GymApi.Controllers
         {
             return Ok("All Members and Lessons");
         }
-        [HttpGet("/memberAndLessons?id=")]
-        public IActionResult GetMemberAndLessons()
+        [HttpGet("/memberAndLessons/{id}")]
+        public IActionResult GetMemberAndLessons(int id)
         {
             return Ok("Member and Lessons");
         }
