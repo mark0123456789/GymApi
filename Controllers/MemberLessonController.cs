@@ -21,11 +21,9 @@ public class MemberLessonController : ControllerBase
 
     // 1. Tag jelentkeztetése egy órára
     [HttpPost("assignLesson")]
-    public async Task<IActionResult> AssignLesson(
-        [FromBody] MemberLessonDto dto)
+    public async Task<IActionResult> AssignLesson([FromBody] MemberLessonDto dto)
     {
-        try
-        {
+        try{
             var member = await _context.Members
                 .Include(m => m.Lessons)
                 .FirstOrDefaultAsync(m => m.Id == dto.MemberId);
@@ -38,39 +36,25 @@ public class MemberLessonController : ControllerBase
                     result = (object?)null
                 });
             }
-
-            var lesson = await _context.Lessons
-                .FirstOrDefaultAsync(l => l.Id == dto.LessonId);
-
+            var lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == dto.LessonId);
             if (lesson == null)
             {
-                return StatusCode(404, new
-                {
+                return StatusCode(404, new{
                     message = "Az óra nem található!",
                     result = (object?)null
                 });
             }
-
-            // Ellenőrizzük a meglévő kapcsolatot
-            bool exists = member.Lessons
-                .Any(l => l.Id == dto.LessonId);
-
+            bool exists = member.Lessons.Any(l => l.Id == dto.LessonId);
             if (exists)
             {
-                return StatusCode(409, new
-                {
+                return StatusCode(409, new{
                     message = "A tag már jelentkezett erre az órára!",
                     result = (object?)null
                 });
             }
-
-            // Új kapcsolat létrehozása
             member.Lessons.Add(lesson);
-
             await _context.SaveChangesAsync();
-
-            return StatusCode(201, new
-            {
+            return StatusCode(201, new{
                 message = "A jelentkezés sikeres!",
                 result = new
                 {
@@ -88,42 +72,31 @@ public class MemberLessonController : ControllerBase
             });
         }
     }
-
-    // 2. Jelentkezés törlése
     [HttpDelete("deleteLesson")]
-    public async Task<IActionResult> DeleteLesson(
-        [FromBody] MemberLessonDto dto)
+    public async Task<IActionResult> DeleteLesson([FromBody] MemberLessonDto dto)
     {
-        try
-        {
+        try{
             var member = await _context.Members
                 .Include(m => m.Lessons)
                 .FirstOrDefaultAsync(m => m.Id == dto.MemberId);
 
             if (member == null)
             {
-                return StatusCode(404, new
-                {
+                return StatusCode(404, new{
                     message = "A tag nem található!",
                     result = (object?)null
                 });
             }
-
-            var lesson = await _context.Lessons
-                .FirstOrDefaultAsync(l => l.Id == dto.LessonId);
-
+            var lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == dto.LessonId);
             if (lesson == null)
             {
-                return StatusCode(404, new
-                {
+                return StatusCode(404, new {
                     message = "Az óra nem található!",
                     result = (object?)null
                 });
             }
-
             var existing = member.Lessons
                 .FirstOrDefault(l => l.Id == dto.LessonId);
-
             if (existing == null)
             {
                 return StatusCode(409, new
@@ -132,8 +105,6 @@ public class MemberLessonController : ControllerBase
                     result = (object?)null
                 });
             }
-
-            // Csak az összerendelést töröljük
             member.Lessons.Remove(existing);
 
             await _context.SaveChangesAsync();

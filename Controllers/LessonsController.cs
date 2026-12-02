@@ -10,19 +10,15 @@ namespace GymApi.Controllers
     [ApiController]
     public class LessonsController : ControllerBase
     {
-        
-            private readonly GymdbContext _context;
-
+        private readonly GymdbContext _context;
         public LessonsController(GymdbContext context)
         {
             _context = context;
         }
             [HttpPost("newLesson")]
-            public async Task<IActionResult> NewLesson(
-                [FromBody] NewLessonDto dto)
+            public async Task<IActionResult> NewLesson([FromBody] NewLessonDto dto)
             {
-                try
-                {
+                try{
                     Lesson lesson = new Lesson
                     {
                         Id = Guid.NewGuid(),
@@ -32,12 +28,9 @@ namespace GymApi.Controllers
                         Level = dto.Level,
                         RegTime = DateTime.Now
                     };
-
                     _context.Lessons.Add(lesson);
                     await _context.SaveChangesAsync();
-
-                    return StatusCode(201, new
-                    {
+                    return StatusCode(201, new{
                         message = "Az óra sikeresen létrejött!",
                         result = lesson
                     });
@@ -51,14 +44,11 @@ namespace GymApi.Controllers
                     });
                 }
             }
-
             [HttpGet("allLesson")]
             public async Task<IActionResult> GetAllLessons()
             {
-                try
-                {
-                    var lessons = await _context.Lessons
-                        .ToListAsync();
+                try{
+                    var lessons = await _context.Lessons.ToListAsync();
 
                     if (lessons.Count == 0)
                     {
@@ -86,15 +76,11 @@ namespace GymApi.Controllers
             }
 
             [HttpGet("byId")]
-            public async Task<IActionResult> GetLessonById(
-                [FromQuery] Guid id)
+            public async Task<IActionResult> GetLessonById([FromQuery] Guid id)
             {
                 try
                 {
-                    var lesson = await _context.Lessons
-                        .AsNoTracking()
-                        .FirstOrDefaultAsync(l => l.Id == id);
-
+                    var lesson = await _context.Lessons.AsNoTracking().FirstOrDefaultAsync(l => l.Id == id);
                     if (lesson == null)
                     {
                         return StatusCode(404, new
@@ -103,7 +89,6 @@ namespace GymApi.Controllers
                             result = (object?)null
                         });
                     }
-
                     return StatusCode(200, new
                     {
                         message = "Az óra sikeresen lekérdezve!",
@@ -119,17 +104,11 @@ namespace GymApi.Controllers
                     });
                 }
             }
-
             [HttpPut("update")]
-            public async Task<IActionResult> UpdateLesson(
-                [FromQuery] Guid id,
-                [FromBody] UpdateLessonDto dto)
+            public async Task<IActionResult> UpdateLesson([FromQuery] Guid id,[FromBody] UpdateLessonDto dto)
             {
-                try
-                {
-                    var lesson = await _context.Lessons
-                        .FirstOrDefaultAsync(l => l.Id == id);
-
+                try{
+                    var lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == id);
                     if (lesson == null)
                     {
                         return StatusCode(404, new
@@ -138,14 +117,11 @@ namespace GymApi.Controllers
                             result = (object?)null
                         });
                     }
-
                     lesson.Name = dto.Name;
                     lesson.Trainer = dto.Trainer;
                     lesson.DurationMinutes = dto.DurationMinutes;
                     lesson.Level = dto.Level;
-
                     await _context.SaveChangesAsync();
-
                     return StatusCode(200, new
                     {
                         message = "Az óra sikeresen módosítva!",
@@ -163,13 +139,10 @@ namespace GymApi.Controllers
             }
 
             [HttpDelete("deleteLesson")]
-            public async Task<IActionResult> DeleteLesson(
-                [FromQuery] Guid id)
+            public async Task<IActionResult> DeleteLesson([FromQuery] Guid id)
             {
-                try
-                {
-                    var lesson = await _context.Lessons
-                        .FirstOrDefaultAsync(l => l.Id == id);
+                try{
+                    var lesson = await _context.Lessons.FirstOrDefaultAsync(l => l.Id == id);
 
                     if (lesson == null)
                     {
@@ -179,10 +152,8 @@ namespace GymApi.Controllers
                             result = (object?)null
                         });
                     }
-
                     _context.Lessons.Remove(lesson);
                     await _context.SaveChangesAsync();
-
                     return StatusCode(200, new
                     {
                         message = "Az óra sikeresen törölve!",

@@ -9,8 +9,6 @@ public partial class Memberlesson
     public Guid MemberId { get; set; }
 
     public Guid LessonId { get; set; }
-
-
     public virtual Lesson Lesson { get; set; } = null!;
 
 
