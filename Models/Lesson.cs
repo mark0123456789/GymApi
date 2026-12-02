@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -17,6 +18,7 @@ public partial class Lesson
     public int Level { get; set; }
 
     public DateTime RegTime { get; set; }
+
     [JsonIgnore]
-    public virtual ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
+    public virtual ICollection<Member> Members { get; set; }=new List<Member>();
 }

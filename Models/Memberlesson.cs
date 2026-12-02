@@ -10,9 +10,9 @@ public partial class Memberlesson
 
     public Guid LessonId { get; set; }
 
-    [JsonIgnore]
+
     public virtual Lesson Lesson { get; set; } = null!;
 
-    [JsonIgnore]
+
     public virtual Member Member { get; set; } = null!;
 }

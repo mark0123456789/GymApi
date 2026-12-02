@@ -1,13 +1,15 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymApi.Models;
 
 public partial class GymdbContext : DbContext
 {
-
+    public GymdbContext()
+    {
+    }
 
     public GymdbContext(DbContextOptions<GymdbContext> options)
         : base(options)
@@ -18,55 +20,52 @@ public partial class GymdbContext : DbContext
 
     public virtual DbSet<Member> Members { get; set; }
 
-    public virtual DbSet<Memberlesson> Memberlessons { get; set; }
-
-   
-
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Lesson>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
-
             entity.ToTable("lessons");
-
-            entity.Property(e => e.Name).HasMaxLength(50);
+            entity.Property(e => e.Name)
+                .HasMaxLength(50);
             entity.Property(e => e.RegTime)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
-            entity.Property(e => e.Trainer).HasMaxLength(50);
+            entity.Property(e => e.Trainer)
+                .HasMaxLength(50);
         });
-
         modelBuilder.Entity<Member>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
-
             entity.ToTable("members");
-
-            entity.Property(e => e.City).HasMaxLength(40);
-            entity.Property(e => e.Email).HasMaxLength(60);
-            entity.Property(e => e.Name).HasMaxLength(50);
+            entity.Property(e => e.City)
+                .HasMaxLength(40);
+            entity.Property(e => e.Email)
+                .HasMaxLength(60);
+            entity.Property(e => e.Name)
+                .HasMaxLength(50);
             entity.Property(e => e.RegTime)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("datetime");
-        });
-
-        modelBuilder.Entity<Memberlesson>(entity =>
-        {
-            entity.HasKey(e => new { e.MemberId, e.LessonId });
-
-            entity.ToTable("memberlesson");
-
-            entity.HasIndex(e => e.LessonId, "LessonId");
-
-            entity.HasOne(d => d.Lesson)
-                .WithMany()
-                .HasForeignKey(d => d.LessonId);
-
-            entity.HasOne(d => d.Member)
-                .WithMany()
-                .HasForeignKey(d => d.MemberId);
+            entity.HasMany(d => d.Lessons)
+                .WithMany(p => p.Members)
+                .UsingEntity<Dictionary<string, object>>("Memberlesson",
+                    r => r.HasOne<Lesson>()
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("memberlesson_ibfk_2"),
+                    l => l.HasOne<Member>()
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("memberlesson_ibfk_1"), j =>{
+                        j.HasKey("MemberId", "LessonId")
+                            .HasName("PRIMARY");
+                        j.ToTable("memberlesson");
+                        j.HasIndex( new[] { "LessonId" },"LessonId");
+                        j.HasIndex( new[] { "MemberId", "LessonId" },"MemberId");
+                    });
         });
 
         OnModelCreatingPartial(modelBuilder);
