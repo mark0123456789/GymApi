@@ -58,7 +58,6 @@ namespace GymApi.Controllers
                 try
                 {
                     var lessons = await _context.Lessons
-                        .AsNoTracking()
                         .ToListAsync();
 
                     if (lessons.Count == 0)
